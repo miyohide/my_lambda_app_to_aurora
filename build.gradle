@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // AWS Lambda Java runtime
+    implementation 'com.amazonaws:aws-lambda-java-core:1.2.3'
+    implementation 'com.amazonaws:aws-lambda-java-events:3.11.4'
+
+    // AWS Advanced JDBC Wrapper
+    implementation 'software.amazon.jdbc:aws-advanced-jdbc-wrapper:2.5.4'
+
+    // PostgreSQL JDBC driver (underlying driver for the wrapper)
+    implementation 'org.postgresql:postgresql:42.7.4'
+
+    // AWS SDK v2 - RDS (for IAM authentication token generation)
+    implementation 'software.amazon.awssdk:rds:2.29.52'
+
+    // AWS SDK v2 - auth & http-client (transitive, but explicit for clarity)
+    implementation 'software.amazon.awssdk:auth:2.29.52'
+    implementation 'software.amazon.awssdk:http-client-spi:2.29.52'
+    implementation 'software.amazon.awssdk:apache-client:2.29.52'
+}
+
+// Fat JAR for Lambda container image
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.example.Handler'
+    }
+    from {
+        configurations.runtimeClasspath.collect {
+            it.isDirectory() ? it : zipTree(it)
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

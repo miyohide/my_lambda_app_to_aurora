@@ -6,14 +6,15 @@ FROM amazoncorretto:21-al2023-jdk AS builder
 WORKDIR /app
 
 # 依存関係のキャッシュを活かすため、先にビルドスクリプトだけコピー
-COPY settings.gradle build.gradle ./
+COPY settings.gradle build.gradle gradlew ./
+COPY gradle ./gradle
 
 # 依存関係を事前にダウンロード（ソースが変わっても再利用される）
-RUN gradle dependencies --no-daemon
+RUN ./gradlew dependencies --no-daemon
 
 # ソースコードをコピーしてビルド
 COPY src ./src
-RUN gradle jar --no-daemon
+RUN ./gradlew jar --no-daemon
 
 # ================================
 # Stage 2: Lambda 実行ステージ

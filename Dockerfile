@@ -9,6 +9,8 @@ WORKDIR /app
 COPY settings.gradle build.gradle gradlew ./
 COPY gradle ./gradle
 
+# xargs インストール用s
+RUN dnf install -y findutils
 # 依存関係を事前にダウンロード（ソースが変わっても再利用される）
 RUN ./gradlew dependencies --no-daemon
 

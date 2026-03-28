@@ -1,7 +1,7 @@
 # ================================
 # Stage 1: ビルドステージ
 # ================================
-FROM gradle:8.12-jdk21 AS builder
+FROM amazoncorretto:21-al2023-jdk AS builder
 
 WORKDIR /app
 

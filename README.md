@@ -6,7 +6,7 @@ Aurora PostgreSQL Serverless に AWS Advanced JDBC Wrapper + IAM 認証で接続
 ## 前提条件
 
 - Java 21
-- Gradle 8.x
+- Gradle 9.x
 - Docker
 - AWS CLI（設定済み）
 - Aurora PostgreSQL Serverless クラスター（IAM 認証有効）
@@ -22,83 +22,6 @@ Aurora PostgreSQL Serverless に AWS Advanced JDBC Wrapper + IAM 認証で接続
 └── src/main/java/com/example/
     ├── Handler.java       # Lambda ハンドラー
     └── DatabaseClient.java # Aurora 接続・クエリ実行
-```
-
-## セットアップ手順
-
-### 1. Aurora 側の設定
-
-Aurora PostgreSQL で IAM 認証用ユーザーを作成する。
-
-```sql
-CREATE USER lambda_user;
-GRANT rds_iam TO lambda_user;
-```
-
-### 2. Lambda 実行ロールの設定
-
-Lambda 実行ロールに `iam-policy.json` の内容を参考に IAM ポリシーをアタッチする。  
-`<REGION>`, `<ACCOUNT_ID>`, `<DB_CLUSTER_RESOURCE_ID>`, `<DB_USER>` を実際の値に置き換えること。
-
-DB クラスターリソース ID の確認:
-```bash
-aws rds describe-db-clusters --query 'DBClusters[*].[DBClusterIdentifier,DbClusterResourceId]'
-```
-
-### 3. ビルド
-
-```bash
-./gradlew jar
-```
-
-### 4. コンテナイメージのビルドとプッシュ
-
-```bash
-# ECR リポジトリ作成（初回のみ）
-aws ecr create-repository --repository-name lambda-aurora-java
-
-# ECR ログイン
-aws ecr get-login-password --region <REGION> | \
-  docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com
-
-# イメージビルド
-docker build -t lambda-aurora-java .
-
-# タグ付けとプッシュ
-docker tag lambda-aurora-java:latest <ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/lambda-aurora-java:latest
-docker push <ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/lambda-aurora-java:latest
-```
-
-### 5. Lambda 関数の作成
-
-```bash
-aws lambda create-function \
-  --function-name lambda-aurora-java \
-  --package-type Image \
-  --code ImageUri=<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/lambda-aurora-java:latest \
-  --role arn:aws:iam::<ACCOUNT_ID>:role/<LAMBDA_EXECUTION_ROLE> \
-  --environment Variables="{
-    DB_HOST=<AURORA_CLUSTER_ENDPOINT>,
-    DB_NAME=<DATABASE_NAME>,
-    DB_USER=lambda_user,
-    DB_REGION=<REGION>
-  }" \
-  --vpc-config SubnetIds=<SUBNET_IDS>,SecurityGroupIds=<SG_IDS> \
-  --timeout 30 \
-  --memory-size 512
-```
-
-> Aurora Serverless は VPC 内にあるため、Lambda も同じ VPC に配置すること。
-
-### 6. 動作確認
-
-```bash
-aws lambda invoke \
-  --function-name lambda-aurora-java \
-  --payload '{}' \
-  response.json
-
-cat response.json
 ```
 
 ## 環境変数一覧

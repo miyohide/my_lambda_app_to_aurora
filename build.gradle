@@ -33,6 +33,8 @@ dependencies {
     implementation 'software.amazon.awssdk:auth:2.29.52'
     implementation 'software.amazon.awssdk:http-client-spi:2.29.52'
     implementation 'software.amazon.awssdk:apache-client:2.29.52'
+
+    implementation 'org.slf4j:slf4j-simple:2.0.17'
 }
 
 // Fat JAR for Lambda container image

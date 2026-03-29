@@ -30,9 +30,9 @@ dependencies {
     implementation 'software.amazon.awssdk:rds:2.29.52'
 
     // AWS SDK v2 - auth & http-client (transitive, but explicit for clarity)
-    implementation 'software.amazon.awssdk:auth:2.29.52'
-    implementation 'software.amazon.awssdk:http-client-spi:2.29.52'
-    implementation 'software.amazon.awssdk:apache-client:2.29.52'
+    //implementation 'software.amazon.awssdk:auth:2.29.52'
+    //implementation 'software.amazon.awssdk:http-client-spi:2.29.52'
+    //implementation 'software.amazon.awssdk:apache-client:2.29.52'
 
     implementation 'org.slf4j:slf4j-simple:2.0.17'
 }
